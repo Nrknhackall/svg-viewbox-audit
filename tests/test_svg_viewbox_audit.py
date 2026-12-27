@@ -21,6 +21,11 @@ class SvgAuditTests(unittest.TestCase):
         self.assertIn('invalid_viewbox', audit_text('<svg viewBox="0 0 10"/>').issues)
         self.assertIn('invalid_viewbox', audit_text('<svg viewBox="0,,0,10,10"/>').issues)
 
+    def test_viewbox_separator_syntax(self):
+        self.assertIn('invalid_viewbox', audit_text('<svg viewBox="0, ,0,10,10"/>').issues)
+        self.assertIn('invalid_viewbox', audit_text('<svg viewBox="0\u00a00 10 10"/>').issues)
+        self.assertEqual(audit_text('<svg viewBox="0, 0 10 10"/>').issues, [])
+
     def test_nonpositive_viewbox_dimensions(self):
         self.assertIn('nonpositive_viewbox_size', audit_text('<svg viewBox="0 0 0 10"/>').issues)
 

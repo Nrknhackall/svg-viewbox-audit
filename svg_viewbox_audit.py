@@ -12,6 +12,9 @@ from pathlib import Path
 NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 NUMBER_RE = re.compile(rf"^{NUMBER}$")
 LENGTH_RE = re.compile(rf"^({NUMBER})(px|cm|mm|in|pt|pc|em|ex|%)?$", re.IGNORECASE)
+SVG_WSP = " \t\r\n\f"
+VIEWBOX_SEPARATOR_RE = re.compile(r"[ \t\r\n\f,]+")
+REPEATED_COMMA_RE = re.compile(r",[ \t\r\n\f]*,")
 
 @dataclass
 class Report:
@@ -24,9 +27,10 @@ class Report:
     issues: list[str]
 
 def _parse_viewbox(value: str):
-    if value.strip().startswith(',') or value.strip().endswith(',') or ',,' in value:
+    stripped = value.strip(SVG_WSP)
+    if not stripped or stripped.startswith(',') or stripped.endswith(',') or REPEATED_COMMA_RE.search(stripped):
         return None
-    parts = re.split(r'[\s,]+', value.strip())
+    parts = VIEWBOX_SEPARATOR_RE.split(stripped)
     if len(parts) != 4 or any(not NUMBER_RE.fullmatch(part) for part in parts):
         return None
     values = tuple(float(part) for part in parts)
